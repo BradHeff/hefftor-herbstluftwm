@@ -7,50 +7,71 @@ function run {
   fi
 }
 
+hc() {
+    herbstclient "$@"
+}
+
+# herbstluftwm runs this file again on every reload (super + shift + r).
+# Start the session programs only once, on the first run.
+if hc silent new_attr bool my_not_first_autostart ; then
+
 #change your keyboard if you need it
 #setxkbmap -layout be
 
-#Autostart applications
+# Create ~/Documents, ~/Downloads, ~/Music etc. (and user-dirs.dirs) on first login
+command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
+
+# GLX leaves windows blank in VMs without 3D acceleration; use xrender there.
+# xrender's damage tracking misses updates in VMs (scrolling terminals turn
+# see-through until the next full redraw), so repaint the whole screen there.
 pkill -u $USER '^picom$'
-picom --config $HOME/.config/herbstluftwm/picom.conf &
+if systemd-detect-virt --vm --quiet; then
+  picom --config $HOME/.config/herbstluftwm/picom.conf --backend xrender --no-use-damage &
+else
+  picom --config $HOME/.config/herbstluftwm/picom.conf &
+fi
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
 
 xsetroot -solid '#000000'
 xsetroot -cursor_name left_ptr &
 
 #keybindings are in config of sxhkd - interchangeable with other TWM
-sxhkd -c ~/.config/herbstluftwm/sxhkd/sxhkdrc &
-wal -nRa 90 &
-#feh --bg-scale ~/.config/herbstluftwm/wall.png &
-feh --bg-scale /usr/share/backgrounds/hefftorlinux/sundown_landscape.png &
+run sxhkd -c ~/.config/herbstluftwm/sxhkd/sxhkdrc &
+
+# Restore the wallpaper the user last set (feh and the TWM Wallpaper Changer
+# save it in ~/.fehbg); fall back to the HefftorLinux default.
+# A broken ~/.fehbg (empty or zero-filled after a crash) leaves a black
+# desktop, so only trust it when it is a script that calls feh.
+if [ -x "$HOME/.fehbg" ] && grep -q 'feh' "$HOME/.fehbg" 2>/dev/null && "$HOME/.fehbg"; then
+  :
+else
+  feh --bg-fill /usr/share/backgrounds/hefftorlinux_4k/stary-night.jpg &
+fi
+command -v wal >/dev/null && wal -nRa 90 &
+
 run conky -c $HOME/.conkyrc &
-run conky -c $HOME/.conkyrc_helper &
-#run variety &
-# xinput set-prop 13 302 1 &
-nm-applet &
-# pamac-tray &
+#run conky -c $HOME/.conkyrc_helper &
+run nm-applet &
+command -v pamac-tray >/dev/null && run pamac-tray &
+run blueman-applet &
 run mpd &
-# run glava &
 run dunst &
-xfce4-power-manager &
+run xfce4-power-manager &
 numlockx on &
-#run volumeicon &
-# nitrogen --restore &
-# caffeine &
-# vivaldi-stable &
+
+# Live ISO: don't blank the screen during a long install. Run after
+# xfce4-power-manager has started, since it turns DPMS back on.
+[ -d /run/archiso ] && (sleep 8; xset s off -dpms) &
+
+# run variety &
 # firefox &
 # thunar &
-# dropbox &
-# run insync start &
-# discord &
-# spotify &
-# atom &
+
+[ -f $HOME/.config/autostart/hefftor-welcome-app.desktop ] && dex $HOME/.config/autostart/hefftor-welcome-app.desktop &
+
+fi
 
 #herbstluftwm start
-hc() {
-    herbstclient "$@"
-}
-
 hc emit_hook reload
 
 # KEYBINDINGS
@@ -81,7 +102,7 @@ hc keybind $Mod-q close
 #     (clients vertical:0 )
 #     (clients vertical:0 )))'
 #reload sxhkd:
-hc keybind $Mod-Shift-s  pkill -USR1 -x sxhkd
+hc keybind $Mod-Shift-s spawn pkill -USR1 -x sxhkd
 
 # MOVEMENTS
 
@@ -161,8 +182,11 @@ hc rename default "${tag_names[0]}" || true
 for i in ${!tag_names[@]} ; do
     hc add "${tag_names[$i]}"
     # horizontal tiling as standard
-    hc set_layout horizontal
-    hc set default_frame_layout 1
+done
+# horizontal tiling as standard
+hc set default_frame_layout horizontal
+hc set_layout horizontal
+for i in ${!tag_names[@]} ; do
     key="${tag_keys[$i]}"
     if ! [ -z "$key" ] ; then
         hc keybind "$Mod-$key" use_index "$i"
@@ -223,7 +247,7 @@ hc set always_show_frame 1
 hc set focus_follows_mouse 1
 hc set frame_border_active_color '#FFFFFF'
 hc set frame_border_normal_color '#4c566a'
-hc set frame_bg_normal_color '#4c566a`'
+hc set frame_bg_normal_color '#4c566a'
 hc set frame_bg_active_color '#6790EB'
 hc set frame_border_width 3
 hc set frame_bg_transparent 1
@@ -242,27 +266,15 @@ hc set window_gap 10
 hc unrule -F
 hc rule focus=on # normally focus new clients
 #hc rule focus=off # normally do not focus new clients
-hc floating float on
 hc floating 3 on
 #assign applications to workspaces or tags
 hc rule class~'(firefox|Vivaldi-stable|Vivaldi-snapshot|Chromium|Google-chrome|Brave-browser)' tag=1 switchtag=on focus=on
 
-hc rule class~Hefftor-welcome-app.py tag=3 switchtag=on focus=on
-hc rule class~Hefftor_welcome_app tag=3 switchtag=on focus=on
+# Hefftor apps float in the middle of the screen
+hc rule class~'(com\.hefftorlinux\..*|Hefftor[-_].*|HSG\.py)' floating=on floatplacement=center focus=on
 
-hc rule class~Hefftor_polybar_switcher.py tag=3 switchtag=on focus=on
-
-hc rule class~Hefftor_SkelApp.py tag=3 switchtag=on focus=on
-
-hc rule class~Hefftor-betterlockscreen-gui.py tag=3 switchtag=on focus=on
-hc rule class~Hefftor_betterlockscreen_gui tag=3 switchtag=on focus=on
-
-hc rule class~Hefftor-twm-wallpaper-changer.py tag=3 switchtag=on focus=on
-
-hc rule class~Hefftor_skel_gui tag=3 switchtag=on focus=on
-
-hc rule class~Hefftor_slick_greeter_gui tag=3 switchtag=on focus=on
-
+# Scratchpad terminal (super + d, scripts/scratchpad-toggle)
+hc rule instance=Scratchpad floating=on floatplacement=center focus=on
 
 hc rule class~'(Subl3|code-oss)' tag=2 switchtag=on focus=on
 hc rule class=Gimp-2.10 tag=5 switchtag=on focus=on
@@ -308,16 +320,9 @@ hc unlock
 # hc detect_monitors
 # hc set_monitors 1920x1080+0+0 1920x1080+1920+0
 
-#room for polybar on both monitors
-#single polybar at top
-hc pad 0 40
-#second polybar at bottom
-#hc pad 0 30 0 30 0
-#single polybar at top
-hc pad 1 40
-#second polybar at bottom
-#hc pad 1 30 0 30 0
+# Polybar sets _NET_WM_STRUT, and herbstluftwm reserves that space by itself
+# (settings.auto_detect_panels), so no "hc pad" is needed.
+hc set auto_detect_panels true
 
 #launching polybar
-~/.config/polybar/launch.sh
-dex $HOME/.config/autostart/hefftor-welcome-app.desktop
+~/.config/polybar/launch.sh &

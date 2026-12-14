@@ -1,7 +1,11 @@
 #!/bin/bash
-if pgrep -x "compton" > /dev/null
+# Toggle the picom compositor (compton was renamed to picom)
+if pgrep -x "picom" > /dev/null
 then
-	killall compton
+	killall picom
+elif systemd-detect-virt --vm --quiet; then
+	# Same as autostart: xrender without damage tracking in VMs
+	picom -b --config ~/.config/herbstluftwm/picom.conf --backend xrender --no-use-damage
 else
-	compton -b --config ~/.config/herbstluftwm/compton.conf
+	picom -b --config ~/.config/herbstluftwm/picom.conf
 fi

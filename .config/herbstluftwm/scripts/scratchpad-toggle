@@ -1,0 +1,36 @@
+#!/bin/sh
+# Show, focus or hide the scratchpad terminal (super + d).
+#
+# The scratchpad is found by its X instance name "Scratchpad", so this can
+# never act on another window. If it isn't running, it is started. Hiding
+# minimizes it; showing brings it to the tag you are on, floating in the
+# middle of the screen.
+
+instance=Scratchpad
+hc() { herbstclient "$@"; }
+
+find_scratchpad() {
+	for c in $(hc complete 1 attr clients. | sed -n 's/^clients\.\(0x[0-9a-f]*\)\.$/\1/p'); do
+		if [ "$(hc attr "clients.$c.instance" 2>/dev/null)" = "$instance" ]; then
+			echo "$c"
+			return 0
+		fi
+	done
+	return 1
+}
+
+id=$(find_scratchpad)
+
+if [ -z "$id" ]; then
+	# The autostart rule makes it float in the centre and get focus.
+	urxvt -name "$instance" -e "$HOME/.local/bin/scratch" &
+	exit 0
+fi
+
+focused=$(hc attr clients.focus.winid 2>/dev/null)
+
+if [ "$id" = "$focused" ] && [ "$(hc attr "clients.$id.minimized")" = "false" ]; then
+	hc set_attr "clients.$id.minimized" true
+else
+	hc chain , bring "$id" , set_attr "clients.$id.minimized" false , set_attr "clients.$id.floating" true , jumpto "$id"
+fi
