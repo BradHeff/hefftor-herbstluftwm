@@ -178,16 +178,14 @@ tag_keys=( "1" "2" "3" "4" "5" "6" "7" "8" "9" "0" )
 #Discord tip for some keyboards
 #tag_keys=( "1" "2" "3" "4" "5" "6" "7" "8" "9" "0" )
 
+# horizontal tiling as standard: set the default before the tags (and their
+# first frames) are created; set_layout fixes the frame that already exists
+hc set default_frame_layout horizontal
+hc set_layout horizontal
 # only the first run has a tag called "default"
 hc silent rename default "${tag_names[0]}" || true
 for i in ${!tag_names[@]} ; do
     hc add "${tag_names[$i]}"
-    # horizontal tiling as standard
-done
-# horizontal tiling as standard
-hc set default_frame_layout horizontal
-hc set_layout horizontal
-for i in ${!tag_names[@]} ; do
     key="${tag_keys[$i]}"
     if ! [ -z "$key" ] ; then
         hc keybind "$Mod-$key" use_index "$i"
