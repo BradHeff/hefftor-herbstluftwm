@@ -327,4 +327,8 @@ hc unlock
 hc set auto_detect_panels true
 
 #launching polybar
-~/.config/polybar/launch.sh &
+# Only start it when it isn't running. Restarting it on every reload
+# (super + shift + r) made herbstluftwm log BadDrawable errors for the
+# panel window it was still tracking. polybar runs with --reload, so it
+# picks up changes to its own config by itself.
+pgrep -u "$(id -u)" -x polybar >/dev/null || ~/.config/polybar/launch.sh &
