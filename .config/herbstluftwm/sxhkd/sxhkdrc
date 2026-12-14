@@ -9,23 +9,23 @@
 
 # Vivaldi
 #super + F1
-#	brave & herbstclient use_index 0
+#	[ -n "$BROWSER" ] && $BROWSER || firefox & herbstclient use_index 0
 
-# Vivaldi
+# Web browser
 super + F1
-	brave
+	[ -n "$BROWSER" ] && $BROWSER || firefox
 
-# code
+# VS Code (optional)
 super + F2
-	code
+	~/.config/herbstluftwm/scripts/run-or-notify code code
 
-#Inkscape
+#Inkscape (optional)
 super + F3
-    inkscape
+    ~/.config/herbstluftwm/scripts/run-or-notify inkscape inkscape
 
-#Gimp
+#Gimp (optional)
 super + F4
-    gimp
+    ~/.config/herbstluftwm/scripts/run-or-notify gimp gimp
 
 #Meld
 super + F5
@@ -35,25 +35,25 @@ super + F5
 super + F6
     vlc --video-on-top
 
-#Virtualbox
+#Hefftor Skel GUI
 super + F7
-    hefftor-skelapp
+    hefftor-skel-gui
 
 #thunar
 super + F8
     thunar
 
-#Evolution
+#Evolution (optional)
 super + F9
-    evolution
+    ~/.config/herbstluftwm/scripts/run-or-notify evolution evolution
 
-#Spotify
+#Spotify (optional)
 super + F10
-    spotify
+    ~/.config/herbstluftwm/scripts/run-or-notify spotify spotify
 
 #Rofi Fullscreen
 super + F11
-    rofi -show run -fullscreen
+    rofi -show run -theme hefftor-fullscreen
 
 #Rofi
 super + F12
@@ -64,23 +64,22 @@ super + F12
 # SUPER + ... KEYS      #
 #########################
 
-#code
+#VS Code (optional)
 super + e
-    code & herbstclient use_index 1
+    ~/.config/herbstluftwm/scripts/run-or-notify code code
 
 #Browser
 super + w
-    brave & herbstclient use_index 0
+    [ -n "$BROWSER" ] && $BROWSER || firefox
 
-#conflicts with herbstluftwm
 #Conky-toggle
-#super + c
-#    conky-toggle
+super + c
+    ~/.config/herbstluftwm/scripts/conky-toggle
 
 #conflicts with herbstluftwm
 #Htop
 #super + h
-#    urxvt 'htop task manager' -e htop
+#    urxvt -title 'htop task manager' -e htop
 
 #hefflogout
 super + x
@@ -94,12 +93,13 @@ super + Pause
 super + v
     pavucontrol
 
-#Pragha
+#Pragha (optional)
 super + m
-    pragha
+    ~/.config/herbstluftwm/scripts/run-or-notify pragha pragha
 
+#scratchpad terminal
 super + d
-    ~/.local/bin/scratchpad 
+    ~/.config/herbstluftwm/scripts/scratchpad-toggle
     
 #conflicts with herbstluftwm
 #Rofi theme selector
@@ -162,49 +162,41 @@ super + shift + s
 # CONTROL + ALT KEYS    #
 #########################
 
-#am-rotate-conky
-ctrl + alt + Next
-     am-rotate-conky -n
-
-#am-rotate-conky
-ctrl + alt + Prior
-    am-rotate-conky -p
-
-#code
+#VS Code (optional)
 ctrl + alt + w
-     code
+     ~/.config/herbstluftwm/scripts/run-or-notify code code
 
 #Catfish
 ctrl + alt + c
      catfish
 
-#Chromium
+#Chromium (optional)
 ctrl + alt + g
-    chromium -no-default-browser-check
+    ~/.config/herbstluftwm/scripts/run-or-notify chromium chromium -no-default-browser-check
 
 #Compton Toggle
 ctrl + alt + o
     ~/.config/herbstluftwm/scripts/compton-toggle.sh
 
-#Evolution
+#Evolution (optional)
 ctrl + alt + e
-     evolution
+     ~/.config/herbstluftwm/scripts/run-or-notify evolution evolution
 
 #Firefox
 ctrl + alt + f
-     brave
+     firefox
 
-#Nitrogen
+#Wallpaper changer
 ctrl + alt + i
-     nitrogen
+     hefftor-twm-wallpaper-changer
 
 #hefflogout
 ctrl + alt + Delete
    hefflogout
 
-#Pamac-manager
+#Pamac-manager (optional)
 ctrl + alt + p
-    pamac-manager
+    ~/.config/herbstluftwm/scripts/run-or-notify pamac-aur pamac-manager
 
 #Pulse Audio Control
 ctrl + alt + u
@@ -222,9 +214,9 @@ ctrl + alt + k
 ctrl + alt + l
     betterlockscreen -l dimblur
 
-#Spotify
+#Spotify (optional)
 ctrl + alt + s
-   spotify
+   ~/.config/herbstluftwm/scripts/run-or-notify spotify spotify
 
 #urxvt
 ctrl + alt + Return
@@ -238,17 +230,17 @@ ctrl + alt + t
 ctrl + alt + b
      thunar
 
-#Vivaldi
+#Web browser
 ctrl + alt + v
-    brave
+    [ -n "$BROWSER" ] && $BROWSER || firefox
 
 #Xfce4-appfinder
 ctrl + alt + a
     xfce4-appfinder
 
-#Xfce4-settings-manager
+#Xfce4-settings-manager (optional)
 ctrl + alt + m
-     xfce4-settings-manager
+     ~/.config/herbstluftwm/scripts/run-or-notify xfce4-settings xfce4-settings-manager
 
 #Keyboard dependent
 #ctrl + alt + KP_Enter
@@ -366,15 +358,15 @@ F12
 
 #Raises volume
 XF86AudioRaiseVolume
-    amixer set Master 10%+
+    pactl set-sink-volume @DEFAULT_SINK@ +10%
 
 #Lowers volume
 XF86AudioLowerVolume
-    amixer set Master 10%-
+    pactl set-sink-volume @DEFAULT_SINK@ -10%
 
 #Mute
 XF86AudioMute
-    amixer -D pulse set Master 1+ toggle
+    pactl set-sink-mute @DEFAULT_SINK@ toggle
 
 #Playerctl works for Pragha, Spotify and others
 #DELETE the line for mpc if you want to use playerctl
@@ -403,11 +395,11 @@ XF86AudioStop
 
 #Brightness up
 XF86MonBrightnessUp
-    xbacklight -inc 10
+    brightnessctl set +10%
 
 #Brightness down
 XF86MonBrightnessDown
-    xbacklight -dec 10
+    brightnessctl set 10%-
 
 
 #########################
