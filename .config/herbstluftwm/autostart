@@ -48,7 +48,7 @@ if [ -x "$HOME/.fehbg" ] && grep -q 'feh' "$HOME/.fehbg" 2>/dev/null && "$HOME/.
 else
   feh --bg-fill /usr/share/backgrounds/hefftorlinux_4k/stary-night.jpg &
 fi
-command -v wal >/dev/null && wal -nRa 90 &
+command -v wal >/dev/null && wal -nRe -a 90 &  # -e: skip pywal16's window manager reload, as on bspwm; polybar/launch.sh merges the colours
 
 run conky -c $HOME/.conkyrc &
 #run conky -c $HOME/.conkyrc_helper &
