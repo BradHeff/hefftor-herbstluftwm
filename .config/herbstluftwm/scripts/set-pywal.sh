@@ -76,7 +76,7 @@ set-variety() {
 }
 
 set-wal(){
-	wal -i $current_wallpaper
+	wal -e -i "$current_wallpaper" && xrdb -merge "$HOME/.cache/wal/colors.Xresources" && pkill -USR1 -x polybar
 }
 
 setwal() {
