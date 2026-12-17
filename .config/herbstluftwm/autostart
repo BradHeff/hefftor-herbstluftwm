@@ -38,6 +38,8 @@ xsetroot -cursor_name left_ptr &
 
 #keybindings are in config of sxhkd - interchangeable with other TWM
 run sxhkd -c ~/.config/herbstluftwm/sxhkd/sxhkdrc &
+# Clipboard history for Super + Z
+command -v greenclip >/dev/null && run greenclip daemon
 
 # Restore the wallpaper the user last set (feh and the TWM Wallpaper Changer
 # save it in ~/.fehbg); fall back to the HefftorLinux default.
